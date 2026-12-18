@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POLAROPS — Integrated Polar Expedition Logistics &amp; Asset Management</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="auth-page">
+  <div class="auth-card" style="text-align:center;">
+    <div class="auth-brand" style="justify-content:center;">
+      <div class="brand-logo">&#10052;</div>
+      <div>
+        <div class="brand-name" style="color:var(--navy-900);">POLAROPS</div>
+        <div class="brand-sub">Polar Expedition Logistics &amp; Asset Management</div>
+      </div>
+    </div>
+    <div class="spinner"></div>
+    <p class="text-muted">Checking active session...</p>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script>
+    (async function () {
+      try {
+        const { data } = await window.sb.auth.getSession();
+        if (data?.session) {
+          window.location.replace('dashboard.html');
+        } else {
+          window.location.replace('login.html');
+        }
+      } catch (e) {
+        window.location.replace('login.html');
+      }
+    })();
+  </script>
+</body>
+</html>

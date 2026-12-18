@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — POLAROPS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-logo">&#10052;</div>
+      <div>
+        <div class="brand-name" style="color:var(--navy-900);">POLAROPS</div>
+        <div class="brand-sub">Polar Expedition Logistics &amp; Asset Management</div>
+      </div>
+    </div>
+    <h1 class="auth-title">Sign In</h1>
+    <p class="auth-sub">Access expedition operations, assets, and field telemetry.</p>
+    <div id="auth-alert" class="alert alert-danger hidden"></div>
+    <form id="login-form">
+      <div class="form-group mb-2">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" class="form-control" required autocomplete="email" placeholder="researcher@polarops.org">
+      </div>
+      <div class="form-group mb-2">
+        <label for="password">Password</label>
+        <input type="password" id="password" class="form-control" required autocomplete="current-password" placeholder="Enter your password">
+      </div>
+      <button type="submit" id="submit-btn" class="btn btn-primary" style="width:100%;">Sign In</button>
+    </form>
+    <div style="display:flex;justify-content:space-between;margin-top:1rem;font-size:0.85rem;">
+      <a href="forgot-password.html">Forgot password?</a>
+      <a href="register.html">Create account</a>
+    </div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/permissions.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    (async function () {
+      await window.PolarAuth.initSession({ requireAuth: false, redirectIfAuthed: true });
+      const form = document.getElementById('login-form');
+      const alertBox = document.getElementById('auth-alert');
+      const btn = document.getElementById('submit-btn');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Signing in...';
+        try {
+          await window.PolarAuth.login(
+            document.getElementById('email').value.trim(),
+            document.getElementById('password').value
+          );
+          const params = new URLSearchParams(window.location.search);
+          const next = params.get('next');
+          window.location.replace(next && !next.includes('://') ? next : 'dashboard.html');
+        } catch (err) {
+          alertBox.textContent = err.message || 'Invalid login credentials.';
+          alertBox.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

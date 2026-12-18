@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — POLAROPS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-logo">&#10052;</div>
+      <div>
+        <div class="brand-name" style="color:var(--navy-900);">POLAROPS</div>
+        <div class="brand-sub">New Account Registration</div>
+      </div>
+    </div>
+    <h1 class="auth-title">Create Account</h1>
+    <p class="auth-sub">New accounts are provisioned with read-only <strong>Viewer</strong> access until an administrator assigns a role.</p>
+    <div id="auth-alert" class="alert hidden"></div>
+    <form id="register-form">
+      <div class="form-group mb-2">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" class="form-control" required placeholder="Dr. Elena Vance">
+      </div>
+      <div class="form-group mb-2">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" class="form-control" required autocomplete="email" placeholder="elena@polarops.org">
+      </div>
+      <div class="form-grid mb-2">
+        <div class="form-group">
+          <label for="department">Department</label>
+          <input type="text" id="department" class="form-control" placeholder="Glaciology">
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" class="form-control" placeholder="+1 555 0100">
+        </div>
+      </div>
+      <div class="form-group mb-2">
+        <label for="password">Password (min 6 characters)</label>
+        <input type="password" id="password" class="form-control" required minlength="6" autocomplete="new-password">
+      </div>
+      <div class="form-group mb-2">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" class="form-control" required minlength="6" autocomplete="new-password">
+      </div>
+      <button type="submit" id="submit-btn" class="btn btn-primary" style="width:100%;">Create Account</button>
+    </form>
+    <div style="text-align:center;margin-top:1rem;font-size:0.85rem;">
+      Already registered? <a href="login.html">Sign In</a>
+    </div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/permissions.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    (async function () {
+      await window.PolarAuth.initSession({ requireAuth: false, redirectIfAuthed: true });
+      const form = document.getElementById('register-form');
+      const alertBox = document.getElementById('auth-alert');
+      const btn = document.getElementById('submit-btn');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.className = 'alert hidden';
+        const pw = document.getElementById('password').value;
+        const cpw = document.getElementById('confirm_password').value;
+        if (pw !== cpw) {
+          alertBox.textContent = 'Passwords do not match.';
+          alertBox.className = 'alert alert-danger';
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Creating account...';
+        try {
+          const data = await window.PolarAuth.register({
+            fullName: document.getElementById('full_name').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            password: pw,
+            department: document.getElementById('department').value.trim(),
+            phone: document.getElementById('phone').value.trim()
+          });
+          if (data?.session) {
+            window.location.replace('dashboard.html');
+          } else {
+            alertBox.textContent = 'Registration successful! Please check your email to confirm your account before signing in.';
+            alertBox.className = 'alert alert-success';
+            form.reset();
+          }
+        } catch (err) {
+          alertBox.textContent = err.message || 'Registration failed.';
+          alertBox.className = 'alert alert-danger';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Create Account';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
